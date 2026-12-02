@@ -1,8 +1,17 @@
 services:
   monitor:
     build: .
-    env_file:
-      - .env
+    container_name: uptime-monitor
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      INTERVAL_SECONDS: "3600"          # one hour
     volumes:
       - ./sites.json:/app/sites.json:ro
       - ./output:/app/output
+    command: ["sh", "-c", "while true; do java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -jar monitor.jar; sleep $${INTERVAL_SECONDS}; done"]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

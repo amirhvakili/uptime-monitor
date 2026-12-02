@@ -34,21 +34,27 @@ When all sites stay the same, it stays quiet.
 1. Install the ntfy app on your phone and subscribe to a long, random topic name.
 2. Copy `.env.example` to `.env` and put your topic name in it.
 3. Edit `sites.json` to list the sites you want to watch.
-4. Run:
+4. Start it in the background:
 
-        docker compose up --build
+        docker compose up -d --build
 
-The results appear in `output/`, and your phone is notified whenever a site changes state.
+It checks the sites right away and then once an hour. The results appear in `output/`, and your phone is notified whenever a site changes state.
 
-To run it again without rebuilding:
+Watch the logs:
 
-    docker compose run --rm monitor
+    docker compose logs -f
+
+Run one check by hand, without starting the loop:
+
+    docker compose run --rm monitor java -jar monitor.jar
 
 Rebuild only after you change the Scala code.
 
 ## Scheduling
 
-I run it hourly with Windows Task Scheduler, using `docker compose run --rm -T monitor`. Any scheduler works, for example cron on Linux.
+## Scheduling
+
+The container runs a small shell loop: it checks all sites, sleeps for `INTERVAL_SECONDS` (3600 by default, so one hour) and repeats. `restart: unless-stopped` makes Docker start it again whenever Docker starts or the container crashes, so no external scheduler is needed.
 
 ## Known limits
 
